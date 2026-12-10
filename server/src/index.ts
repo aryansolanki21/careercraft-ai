@@ -13,11 +13,27 @@ import { razorpayWebhookController } from "./controllers/razorpay-webhook.contro
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 5000);
-const CLIENT_URL = process.env.CLIENT_URL ?? "http://localhost:5173";
+const CLIENT_URL = (process.env.CLIENT_URL ?? "http://localhost:5173")
+  .trim()
+  .replace(/\/+$/, "");
 
 app.disable("x-powered-by");
 
 app.use(cors({ origin: CLIENT_URL }));
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+
+  res.on("finish", () => {
+    const duration = Date.now() - startedAt;
+
+    console.log(
+      `[HTTP] ${req.method} ${req.path} ${res.statusCode} ${duration}ms`,
+    );
+  });
+
+  next();
+});
 
 app.post(
   "/api/billing/webhook",

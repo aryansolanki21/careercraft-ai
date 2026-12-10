@@ -12,7 +12,13 @@ if (!googleClientId) {
   throw new Error("Missing VITE_GOOGLE_CLIENT_ID in client/.env");
 }
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Root element not found. Check index.html.");
+}
+
+createRoot(rootElement).render(
   <StrictMode>
     <GoogleOAuthProvider clientId={googleClientId}>
       <AppProvider>

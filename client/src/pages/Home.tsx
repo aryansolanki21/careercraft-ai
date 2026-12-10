@@ -1,4 +1,7 @@
 import { useAppData } from "../context/useAppData";
+
+import Reveal from "../components/common/Reveal";
+
 import HeroSection from "../components/home/HeroSection";
 import ToolsSection from "../components/home/ToolsSection";
 import HowItWorksSection from "../components/home/HowItWorksSection";
@@ -16,21 +19,42 @@ const Home = () => {
   return (
     <>
       <main>
-        <HeroSection
-          primaryTo={primaryTo}
-          primaryLabel={primaryLabel}
-          isAuth={isAuth}
-        />
+        {/* Hero */}
+        <Reveal>
+          <HeroSection
+            primaryTo={primaryTo}
+            primaryLabel={primaryLabel}
+            isAuth={isAuth}
+          />
+        </Reveal>
 
-        <ToolsSection />
+        {/* Features / Tools */}
+        <Reveal delay={120}>
+          <ToolsSection />
+        </Reveal>
 
-        <HowItWorksSection />
+        {/* How it works */}
+        <Reveal delay={140}>
+          <HowItWorksSection />
+        </Reveal>
 
-        <PricingSection />
+        {/* Pricing */}
+        <Reveal delay={140}>
+          <PricingSection />
+        </Reveal>
 
-        <FAQSection />
+        {/* FAQ */}
+        <Reveal delay={120}>
+          <FAQSection />
+        </Reveal>
 
-        <CTASection primaryTo={primaryTo} primaryLabel={primaryLabel} />
+        {/* Final CTA */}
+        <Reveal delay={140}>
+          <CTASection
+            primaryTo={primaryTo}
+            primaryLabel={primaryLabel}
+          />
+        </Reveal>
       </main>
 
       <FooterSection />

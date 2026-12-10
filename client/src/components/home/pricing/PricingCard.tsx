@@ -36,16 +36,15 @@ const PricingCard = ({
 
   return (
     <article
-      className={`relative flex h-full flex-col rounded-2xl border bg-white p-6 transition-all duration-200 sm:p-7 ${cardStyles}`}
+      className={`relative flex h-full flex-col rounded-2xl border bg-white p-6 transition-[border-color,box-shadow] duration-200 sm:p-7 ${cardStyles}`}
       aria-labelledby={`plan-${plan.id}`}
     >
       {plan.badge && (
         <span
-          className={`absolute right-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
-            plan.highlighted
-              ? "bg-blue-100 text-blue-700"
-              : "bg-slate-100 text-slate-600"
-          }`}
+          className={`absolute right-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${plan.highlighted
+            ? "bg-blue-100 text-blue-700"
+            : "bg-slate-100 text-slate-600"
+            }`}
         >
           {plan.badge}
         </span>

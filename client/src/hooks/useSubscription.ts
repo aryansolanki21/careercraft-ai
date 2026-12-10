@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getSubscription } from "../services/billing.service";
 import type { SubscriptionDetails } from "../services/billing.service";
@@ -7,10 +7,11 @@ import { useAppData } from "../context/useAppData";
 
 const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
-    return (
-      error.response?.data?.message ??
-      "Unable to load your subscription details."
-    );
+    const message = error.response?.data?.message;
+
+    if (typeof message === "string" && message.trim()) {
+      return message;
+    }
   }
 
   if (error instanceof Error) {
@@ -21,69 +22,75 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 export const useSubscription = () => {
-  const { isAuth } = useAppData();
+  const { isAuth, user } = useAppData();
 
   const [subscription, setSubscription] = useState<SubscriptionDetails | null>(
     null,
   );
 
   const [error, setError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  // Prevent outdated requests from overwriting newer results.
+  const requestIdRef = useRef(0);
+
+  const loadSubscription = useCallback(async (): Promise<void> => {
     if (!isAuth) {
+      setSubscription(null);
+      setError(null);
+      setLoading(false);
       return;
     }
 
-    let cancelled = false;
+    const requestId = ++requestIdRef.current;
 
-    const loadSubscription = async () => {
-      try {
-        const data = await getSubscription();
-
-        if (cancelled) return;
-
-        setSubscription(data);
-        setError(null);
-        setLoaded(true);
-      } catch (error: unknown) {
-        if (cancelled) return;
-
-        setSubscription(null);
-        setError(getErrorMessage(error));
-        setLoaded(true);
-      }
-    };
-
-    void loadSubscription();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isAuth]);
-
-  const refetch = async () => {
-    if (!isAuth) return;
-
-    setLoaded(false);
+    setLoading(true);
     setError(null);
 
     try {
       const data = await getSubscription();
 
+      if (requestId !== requestIdRef.current) return;
+
       setSubscription(data);
       setError(null);
-      setLoaded(true);
     } catch (error: unknown) {
+      if (requestId !== requestIdRef.current) return;
+
       setSubscription(null);
       setError(getErrorMessage(error));
-      setLoaded(true);
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  };
+  }, [isAuth]);
+
+  useEffect(() => {
+    if (!isAuth) {
+      requestIdRef.current++;
+
+      setSubscription(null);
+      setError(null);
+      setLoading(false);
+
+      return;
+    }
+
+    void loadSubscription();
+
+    return () => {
+      requestIdRef.current++;
+    };
+  }, [isAuth, user?.subscription, loadSubscription]);
+
+  const refetch = useCallback(async (): Promise<void> => {
+    await loadSubscription();
+  }, [loadSubscription]);
 
   return {
     subscription,
-    loading: isAuth && !loaded,
+    loading: isAuth && loading,
     error,
     refetch,
   };

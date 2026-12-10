@@ -14,7 +14,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "Who can see my resume?",
-    a: "Only you. Your resume is used to generate your reports and is not shown to other users.",
+    a: "Your resume is processed by our backend and AI provider to generate your results. It is not displayed publicly or to other users.",
   },
   {
     q: "Can I delete my data?",

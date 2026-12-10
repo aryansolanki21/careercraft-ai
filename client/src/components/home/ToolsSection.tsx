@@ -37,7 +37,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "Resume builder",
-    to: "/resumebuilder",
+    to: "/resume-builder",
     icon: FileText,
     summary:
       "Builds a professional, ATS-friendly resume with a clean and readable layout.",
@@ -46,7 +46,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "Interview prep",
-    to: "/interviewprep",
+    to: "/interview-prep",
     icon: MessageSquareText,
     summary:
       "Generates job-specific technical or HR interview questions with helpful hints.",

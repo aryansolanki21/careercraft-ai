@@ -15,7 +15,7 @@ const CTASection = ({ primaryTo, primaryLabel }: CTASectionProps) => {
           </h2>
 
           <p className="mt-3 text-base text-slate-300">
-            Your first report takes about a minute.
+            Upload your resume and take the next step towards a stronger application.
           </p>
         </div>
 
